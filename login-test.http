@@ -22,3 +22,20 @@ Content-Type: application/json
   "codigo": "123456",
   "contrasena": "nueva12345"
 }
+<<<<<<< HEAD
+=======
+
+### Push: registrar celular (lo hace la app)
+POST http://localhost:8080/dispositivos
+Content-Type: application/json
+
+{"idUsuario": 1, "token": "TOKEN_DE_FIREBASE_DEL_CELULAR_AQUI"}
+
+### Push: revisar partidos nuevos YA (admin)
+POST http://localhost:8080/notificaciones/revisar
+X-Admin-Clave: tu_clave
+
+### Push: prueba a un usuario (admin)
+POST http://localhost:8080/notificaciones/probar?idUsuario=1
+X-Admin-Clave: tu_clave
+>>>>>>> 7570412 (notis al toque)
