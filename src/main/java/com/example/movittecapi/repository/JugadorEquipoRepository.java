@@ -11,6 +11,8 @@ public interface JugadorEquipoRepository extends JpaRepository<JugadorEquipo, In
 
     boolean existsByEquipoIdAndDorsal(Integer equipoId, Integer dorsal);
 
+    long deleteByIdUsuarioAndEquipoId(Integer idUsuario, Integer equipoId);
+
     boolean existsByIdUsuarioAndCategoriaId(Integer idUsuario, Integer categoriaId);
 
     @Query(value = """

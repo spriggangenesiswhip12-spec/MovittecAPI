@@ -1,6 +1,7 @@
 package com.example.movittecapi.controller;
 
 import com.example.movittecapi.dto.AgregarEquipoRequest;
+import com.example.movittecapi.dto.BajaEquipoRequest;
 import com.example.movittecapi.dto.EquipoJugadorDTO;
 import com.example.movittecapi.dto.EstadoUsuarioDTO;
 import com.example.movittecapi.entity.Equipo;
@@ -13,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -108,6 +110,36 @@ public class EstadoUsuarioController {
             return mensaje(400, "No se pudo agregar: dorsal ocupado o ya tienes equipo en esa categoría");
         }
 
+        return ResponseEntity.ok(new EstadoUsuarioDTO(true,
+                EquipoJugadorDTO.de(jugadorEquipos.equiposDe(id))));
+    }
+
+    /**
+     * POST /usuarios/{id}/equipos/{equipoId}/baja  {contrasena}
+     * El jugador se deslinda de un equipo (salió del equipo). Se libera su dorsal y deja de aparecer en la
+     * plantilla y de recibir avisos de ese equipo. Sus goles ya registrados no se borran.
+     */
+    @PostMapping("/{id}/equipos/{equipoId}/baja")
+    @Transactional
+    public ResponseEntity<?> dejarEquipo(@PathVariable Integer id,
+                                         @PathVariable Integer equipoId,
+                                         @RequestBody BajaEquipoRequest r) {
+        Usuario u = usuarios.findById(id).orElse(null);
+        if (u == null) {
+            return mensaje(404, "Usuario no encontrado");
+        }
+        if (!Boolean.TRUE.equals(u.getActivo())) {
+            return mensaje(403, "Usuario desactivado");
+        }
+        if (r.contrasena() == null || u.getContrasena() == null || !u.getContrasena().equals(r.contrasena())) {
+            return mensaje(401, "Contraseña incorrecta");
+        }
+        if (u.getTipoUsuario() == null || !u.getTipoUsuario().equalsIgnoreCase("usuario")) {
+            return mensaje(403, "Solo los jugadores pueden dejar un equipo");
+        }
+        if (jugadorEquipos.deleteByIdUsuarioAndEquipoId(id, equipoId) == 0) {
+            return mensaje(404, "No perteneces a ese equipo");
+        }
         return ResponseEntity.ok(new EstadoUsuarioDTO(true,
                 EquipoJugadorDTO.de(jugadorEquipos.equiposDe(id))));
     }

@@ -17,7 +17,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
     /**
      * Jugadores (tipo_usuario = 'usuario') con sus goles y asistencias, UNA FILA POR CADA EQUIPO
      * en el que juegan (tabla jugador_equipo); los goles se cuentan solo con el equipo de esa fila.
-     * categoria y equipo son opcionales: si vienen null no filtran.
+     * categoria, equipo (por nombre) y equipoId son opcionales: null (o 0 en equipoId) no filtra.
+     * Para la plantilla de UN equipo usar equipoId: el nombre puede repetirse en dos categorías (Libre / Mixto).
      */
     @Query(value = """
             SELECT u.id_usuario AS id,
@@ -40,8 +41,10 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
                AND u.activo = TRUE
                AND (CAST(:categoria AS text) IS NULL OR c.nombre = CAST(:categoria AS text))
                AND (CAST(:equipo AS text) IS NULL OR e.nombre = CAST(:equipo AS text))
+               AND (:equipoId = 0 OR je.equipo_id = :equipoId)
              ORDER BY goles DESC, asistencias DESC, u.nombre ASC
             """, nativeQuery = true)
     List<JugadorStats> estadisticas(@Param("categoria") String categoria,
-                                    @Param("equipo") String equipo);
+                                    @Param("equipo") String equipo,
+                                    @Param("equipoId") int equipoId);
 }

@@ -22,17 +22,18 @@ public class JugadorController {
     }
 
     /**
-     * GET /jugadores?categoria=Primera Fuerza&equipo=Tigres
+     * GET /jugadores?categoria=Primera Fuerza&equipo=Tigres   o   GET /jugadores?equipoId=7 (plantilla exacta de un equipo)
      * Ordenados de más a menos goles (sirve para la plantilla y para el ranking de goleadores).
      */
     @GetMapping
     public List<JugadorDTO> listar(@RequestParam(required = false) String categoria,
-                                   @RequestParam(required = false) String equipo) {
+                                   @RequestParam(required = false) String equipo,
+                                   @RequestParam(required = false) Integer equipoId) {
 
         String cat = (categoria == null || categoria.isBlank()) ? null : categoria.trim();
         String eq = (equipo == null || equipo.isBlank()) ? null : equipo.trim();
 
-        return usuarios.estadisticas(cat, eq).stream()
+        return usuarios.estadisticas(cat, eq, equipoId == null ? 0 : equipoId).stream()
                 .map(s -> new JugadorDTO(
                         s.getId(),
                         (s.getNombre() + " " + (s.getApellido() == null ? "" : s.getApellido())).trim(),

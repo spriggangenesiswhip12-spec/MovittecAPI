@@ -22,8 +22,6 @@ Content-Type: application/json
   "codigo": "123456",
   "contrasena": "nueva12345"
 }
-<<<<<<< HEAD
-=======
 
 ### Push: registrar celular (lo hace la app)
 POST http://localhost:8080/dispositivos
@@ -38,4 +36,3 @@ X-Admin-Clave: tu_clave
 ### Push: prueba a un usuario (admin)
 POST http://localhost:8080/notificaciones/probar?idUsuario=1
 X-Admin-Clave: tu_clave
->>>>>>> 7570412 (notis al toque)
